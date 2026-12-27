@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saúde Roraima: UBS, agendamento e emergência (demonstração)</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fc;--card:#fff;--tx:#0e1a33;--mut:#4a5877;--brand:#0b1f4b;--on:#fff;--acc:#ffc933;--line:#d3dbee;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0a1530;--card:#12214a;--tx:#e9eefc;--mut:#a9b6d6;--brand:#ffc933;--on:#0a1530;--line:#27386b;--bad:#ff9a92}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 'Public Sans',system-ui,sans-serif}
+.w{max-width:960px;margin:auto;padding:0 18px}
+header{position:sticky;top:0;z-index:5;background:#0b1f4b;color:#fff;transition:box-shadow .3s}
+header.sc{box-shadow:0 6px 20px rgba(0,0,0,.3)}
+header p{margin:0;padding-top:14px;font-weight:800;font-size:1.25rem}
+nav{display:flex;gap:4px;padding:10px 0;overflow-x:auto}
+nav a{color:inherit;padding:7px 14px;text-decoration:none;border-radius:999px;white-space:nowrap}
+nav a:focus-visible{outline-color:#ffc933}
+nav a[aria-current]{background:#ffc933;color:#0b1f4b;font-weight:600}
+h1{font-size:2rem;line-height:1.15;margin:28px 0 14px}
+h2{font-size:1.25rem;margin:28px 0 8px}
+h3{margin:0;font-size:1.05rem}
+small,.mut{color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(11,31,75,.07);transition:transform .2s}
+.sos{border-left:6px solid var(--bad)}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.tag{display:inline-block;font-size:.85rem;font-weight:600;padding:2px 10px;border-radius:999px;background:#ffc933;color:#0b1f4b}
+input,select{width:100%;padding:10px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx)}
+label{display:block;margin:10px 0 4px;font-weight:600}
+button{font:inherit;font-weight:600;padding:9px 18px;border:0;border-radius:999px;background:var(--brand);color:var(--on);cursor:pointer;margin:8px 8px 0 0}
+button.alt{background:none;border:1px solid var(--brand);color:var(--tx)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.ok{border-left:6px solid var(--acc);margin-top:14px}
+.err{border-left:6px solid var(--bad);margin-top:14px}
+footer{margin-top:40px;border-top:1px solid var(--line);padding:18px 0;font-size:.9rem}
+[hidden]{display:none}
+html{scroll-behavior:smooth}
+#pg{position:fixed;top:0;left:0;right:0;height:4px;background:#ffc933;transform:scaleX(0);transform-origin:left;z-index:10}
+.hero{position:relative;overflow:hidden;margin-top:20px;padding:52px 24px;border-radius:22px;background:linear-gradient(135deg,#0b1f4b,#1a3a85);color:#fff}
+.hero h1{position:relative;margin:0 0 12px;max-width:15em;font-size:clamp(2rem,7vw,3.2rem)}
+.hero p{position:relative;max-width:34em;margin:0 0 18px;color:#dbe4ff}
+.btn{position:relative;display:inline-block;background:#ffc933;color:#0b1f4b;font-weight:800;padding:12px 24px;border-radius:999px;text-decoration:none;margin:8px 8px 0 0}
+.blob{position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:#ffc933;transform:translateY(calc(var(--sy,0)*-.15px))}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+.card:hover{transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}.blob{transform:none}.card:hover{transform:none}}
+.bar{display:block;height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:2px 0 8px 26px}
+.bar i{display:block;height:100%;background:var(--brand)}
+label.r{font-weight:400;margin:10px 0 0}
+input[type=radio]{width:auto;margin-right:8px}
+</style>
+</head>
+<body>
+<div id="pg"></div>
+<header><div class="w"><p>Saúde Roraima</p>
+<nav aria-label="Principal"><a href="#inicio">Início</a><a href="#agendar">Agendar</a><a href="#emergencia">Emergência</a></nav></div></header>
+
+<main class="w">
+<section id="inicio">
+<div class="hero"><div class="blob" aria-hidden="true"></div><h1>Saúde perto de você, em todo o Roraima</h1><p>Descubra sua unidade pelo CEP, marque atendimento e saiba aonde ir em uma emergência.</p><a class="btn" href="#agendar">Agendar atendimento</a><a class="btn" href="#emergencia">Emergência</a></div>
+<h2>Encontre sua unidade pelo CEP</h2>
+<form id="fc" class="card"><label for="cep">CEP</label><input id="cep" inputmode="numeric" placeholder="69310-005" autocomplete="postal-code"><button>Buscar</button><div id="rc" role="status"></div></form>
+<h2>Os 15 municípios de Roraima</h2><div id="mun"></div>
+<p><small>Faixas de CEP dos Correios. Cada rua tem um CEP próprio: a base completa de ruas tem milhares de registros e deve ser importada dos Correios.</small></p>
+</section>
+
+<section id="agendar" hidden>
+<h1>Agendar atendimento</h1>
+<p class="card sos"><b>Risco de vida?</b> Não agende. Ligue <a href="tel:192">192 (SAMU)</a>.</p>
+<div class="cols">
+<form id="f">
+<label for="m">Município</label><select id="m"></select>
+<label for="u">Unidade</label><select id="u"></select>
+<label for="s">Serviço</label><select id="s"><option>Consulta clínica</option><option>Vacina</option><option>Pré-natal</option><option>Hipertensão e diabetes</option><option>Odontologia</option><option>Coleta de exames</option><option>Saúde mental</option><option>Curativo</option></select>
+<label for="d">Data</label><input id="d" type="date" required>
+<label for="h">Horário</label><select id="h"></select>
+<label for="ap">Apelido (não use nome real)</label><input id="ap" maxlength="20">
+<button>Confirmar agendamento</button><div id="res" role="status"></div>
+</form>
+<form id="c"><label for="pr">Consultar protocolo</label><input id="pr" placeholder="S-0001" required><button>Consultar</button><div id="st" role="status"></div></form>
+</div>
+<p><small>Demonstração: nada é enviado a um servidor e os agendamentos somem ao recarregar a página.</small></p>
+</section>
+
+<section id="emergencia" hidden>
+<h1>Painel de emergência</h1>
+<div class="card sos"><h3>Risco de vida agora? Não espere abrir uma UBS.</h3>
+<p>Ligue para o SAMU (192) ou para os Bombeiros (193). Sinais de alerta: dor forte no peito, falta de ar intensa, desmaio, convulsão, sangramento que não para, rosto torto ou fraqueza de um lado do corpo.</p>
+<a class="btn" href="tel:192">Ligar 192 (SAMU)</a><a class="btn" href="tel:193">Ligar 193 (Bombeiros)</a></div>
+<h2>Vaga no mesmo dia: pediatria e odontologia</h2>
+<form id="fv" class="card">
+<label for="ve">Especialidade</label><select id="ve"><option value="pediatria">Pediatria</option><option value="odontologia">Odontologia</option></select>
+<label for="vu">Unidade</label><select id="vu"></select>
+<div id="vv" role="group" aria-label="Turnos com vagas"></div>
+<label for="va">Apelido (não use nome real)</label><input id="va" maxlength="20">
+<button>Reservar vaga de hoje</button><div id="vr" role="status"></div>
+</form>
+<p><small>Até 10 vagas por turno, em cada unidade e especialidade: 10 de manhã, 10 à tarde e, nas UBS que funcionam à noite, mais 10. Na demonstração, as vagas já ocupadas são simuladas. Criança com sinais graves: ligue 192.</small></p>
+<h2>Onde procurar atendimento</h2>
+<div role="group" aria-label="Tipo de unidade"><button data-t="n">UBS até meia-noite</button><button class="alt" data-t="d">UBS manhã e tarde</button><button class="alt" data-t="p">Pronto-socorro e hospitais</button></div>
+<div id="lista"></div>
+</section>
+</main>
+<footer class="w mut">Projeto de portfólio, não oficial. Fontes: Prefeitura de Boa Vista (Semuc), Governo de Roraima e Correios, conferidas em dezembro de 2026. Horários, dias e feriados mudam: confirme com a unidade antes de ir. A lista de UBS é parcial.</footer>
+
+<script>
+const API=''; // vazio = demonstração no navegador. Com um back-end (Python ou C#), use ex.: 'http://localhost:8000'
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fc=n=>String(n).replace(/(\d{5})(\d{3})/,'$1-$2');
+// [município, CEP inicial, CEP final]. Uiramutã: faixa ainda não confirmada.
+const MUN=[['Alto Alegre',69350000,69354999],['Amajari',69343000,69344999],['Boa Vista',69300001,69339999],['Bonfim',69380000,69389999],['Cantá',69390000,69399999],['Caracaraí',69360000,69369999],['Caroebe',69378000,69379999],['Iracema',69348000,69349999],['Mucajaí',69340000,69342999],['Normandia',69355000,69357999],['Pacaraima',69345000,69347999],['Rorainópolis',69373000,69374999],['São João da Baliza',69375000,69377999],['São Luiz',69370000,69372999],['Uiramutã',0,0]];
+// [nome, índice do município, bairro ('' = a confirmar), 1 = até meia-noite]. Para expandir, importe o CNES (DATASUS).
+const U=[['UBS Arminda Gomes',2,'Jóquei Clube',1],['UBS Aygara Motta',2,'Cidade Satélite',1],['UBS Dr. Rômulo Ferreira da Silva',2,'São Vicente',1],['UBS Jan Roman Wilt',2,'Airton Rocha (Conjunto Pérola)',1],['UBS Liberdade',2,'',1],['UBS Maria das Dores',2,'Equatorial',1],
+['UBS Anexo HCSA',2,'13 de Setembro',0],['UBS Enf. Vanderly Nascimento de Souza',2,'13 de Setembro',0],['UBS Cambará',2,'Cambará',0],['UBS Buritis',2,'',0],['UBS Edna Bezerra Diniz',2,'',0],['UBS Jorge André Gurjão Vieira',2,'',0],['UBS Lupércio Lima Ferreira',2,'',0],['UBS Pricumá',2,'',0],['UBS Prof. Mariano de Andrade',2,'',0],['UBS Raiar do Sol',2,'',0]];
+const bairro=u=>u[2]||'bairro a confirmar';
+const horario=u=>u[3]?'Até meia-noite (7h à 0h)':'Manhã e tarde';
+const card=u=>`<div class="item"><h3>${u[0]}</h3><small>${MUN[u[1]][0]}, ${bairro(u)}</small><br><span class="tag">${horario(u)}</span></div>`;
+
+$('mun').innerHTML=MUN.map((m,i)=>`<div class="item"><h3>${m[0]}</h3><small>CEP ${m[1]?fc(m[1])+' a '+fc(m[2]):'faixa a confirmar'} | ${U.filter(u=>u[1]===i).length} unidade(s) cadastrada(s)</small></div>`).join('');
+$('fc').onsubmit=e=>{
+ e.preventDefault();const d=$('cep').value.replace(/\D/g,'');
+ if(d.length!==8){$('rc').innerHTML='<div class="card err">Digite um CEP com 8 números.</div>';return}
+ const n=+d,i=MUN.findIndex(m=>m[1]&&n>=m[1]&&n<=m[2]);
+ if(i<0){$('rc').innerHTML=`<div class="card err">${n>=69300000&&n<=69399999?'CEP de Roraima sem município identificado nesta demonstração (a faixa de Uiramutã ainda não foi confirmada).':'Esse CEP não é de Roraima. As faixas daqui vão de 69300-000 a 69399-999.'}</div>`;return}
+ const l=U.filter(u=>u[1]===i);
+ $('rc').innerHTML=`<div class="card ok">CEP ${fc(n)}: <b>${MUN[i][0]}</b>.${l.length?'':' Ainda não há unidades cadastradas para este município. Em emergência, ligue 192.'}</div>`+l.map(card).join('')+(l.length?'<p><small>O CEP indica o município. Para achar o bairro de uma rua, é preciso importar a base de ruas dos Correios.</small></p>':'');
+};
+
+const NOITE=['08:00','10:00','14:00','18:00','20:00','22:00'],DIA=['08:00','09:00','10:00','14:00','15:00','16:00'];
+const ag=[];let seq=1;
+const hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Boa_Vista'});
+$('d').value=$('d').min=hoje;
+$('m').innerHTML=MUN.map((m,i)=>`<option value="${i}"${i===2?' selected':''}>${m[0]}</option>`).join('');
+function unidades(){
+ const l=U.map((u,k)=>[u,k]).filter(([u])=>u[1]===+$('m').value);
+ $('u').innerHTML=l.length?l.map(([u,k])=>`<option value="${k}">${u[0]}</option>`).join(''):'<option value="">Nenhuma unidade cadastrada</option>';
+ horas();
+}
+function horas(){const u=U[+$('u').value];$('h').innerHTML=(u?(u[3]?NOITE:DIA):[]).map(h=>`<option>${h}</option>`).join('')}
+$('m').onchange=unidades;$('u').onchange=horas;unidades();
+const br=d=>d.split('-').reverse().join('/');
+$('f').onsubmit=e=>{
+ e.preventDefault();const k=$('u').value,h=$('h').value,d=$('d').value;
+ if(!k){$('res').innerHTML='<div class="card err">Ainda não há unidades cadastradas neste município. Escolha outro ou ligue para a Secretaria de Saúde.</div>';return}
+ if(ag.some(a=>a.k===k&&a.d===d&&a.h===h)){$('res').innerHTML='<div class="card err">Esse horário já está ocupado. Escolha outro horário.</div>';return}
+ const p='S-'+String(seq++).padStart(4,'0');ag.push({p,k,d,h,s:$('s').value});
+ $('res').innerHTML=`<div class="card ok">Agendado: ${$('s').value}, ${U[k][0]}, ${br(d)} às ${h}. Protocolo <b>${p}</b>.${$('ap').value?'<br>Apelido: '+esc($('ap').value):''}</div>`;
+};
+$('c').onsubmit=async e=>{
+ e.preventDefault();const p=$('pr').value.trim().toUpperCase();let a=ag.find(x=>x.p===p);
+ if(!a&&API){try{const x=await fetch(`${API}/api/agendamentos/${p}`);if(x.ok){const r=await x.json();a={s:r.especialidade,k:r.unidade,d:r.data,h:r.turno}}}catch(_){}}
+ $('st').innerHTML=a?`<div class="card ok">${a.s}, ${U[a.k][0]}, ${br(a.d)}${/^\d/.test(a.h)?' às '+a.h:', '+a.h}: <b>Agendado</b>.</div>`:'<div class="card err">Protocolo não encontrado. Confira o número.</div>';
+};
+
+const PS=[['Pronto-socorro Dr. Airton Rocha','Av. Brigadeiro Eduardo Gomes, 1.364, Aeroporto, Boa Vista (rede estadual)'],['Hospital Geral de Roraima','Av. Brigadeiro Eduardo Gomes, 3.308, Aeroporto, Boa Vista, CEP 69310-005 (24 horas)'],['Hospital da Criança Santo Antônio','Boa Vista (rede municipal, 24 horas; confirme o endereço)'],['Pronto-socorro Francisco Elesbão','Boa Vista (rede estadual; confirme o endereço)'],['Hospital Materno Infantil Nossa Senhora de Nazareth','Boa Vista (rede estadual; confirme o endereço)'],['Pronto Atendimento Cosme e Silva','Boa Vista (rede estadual; confirme o endereço)']];
+function aba(t){
+ document.querySelectorAll('[data-t]').forEach(b=>{b.className=b.dataset.t===t?'':'alt';b.setAttribute('aria-pressed',b.dataset.t===t)});
+ const nota=t==='n'?'Atendem das 7h à meia-noite: consultas, enfermagem, vacinação e saúde da mulher, do adulto e da criança. Não substituem o pronto-socorro em casos graves.':t==='d'?'Funcionam de manhã e à tarde. Fora desse horário, procure uma UBS até meia-noite ou o pronto-socorro. A lista é parcial.':'Atendimento de urgência e emergência. Em outros municípios, ligue 192 ou vá ao hospital mais próximo.';
+ $('lista').innerHTML=`<p class="mut">${nota}</p>`+(t==='p'?PS.map(p=>`<div class="item"><h3>${p[0]}</h3><small>${p[1]}</small></div>`).join(''):U.filter(u=>u[3]===(t==='n'?1:0)).map(card).join(''));
+}
+document.querySelector('[data-t]').parentNode.onclick=e=>{if(e.target.dataset.t)aba(e.target.dataset.t)};aba('n');
+
+const TURNOS=[['manha','Manhã',12],['tarde','Tarde',17],['noite','Noite, até meia-noite',24]];
+const usadas={},hora=()=>new Date(Date.now()-4*36e5).getUTCHours(),simul=(k,e,t)=>(k*3+e.length*5+t.length*7)%9,chave=(k,e,t)=>[k,e,t].join();
+$('vu').innerHTML=U.map((u,k)=>`<option value="${k}">${u[0]}${u[3]?' (até meia-noite)':''}</option>`).join('');
+async function vagas(k,e){
+ if(API){const r=await fetch(`${API}/api/vagas?unidade=${k}&especialidade=${e}&data=${hoje}`);return r.json()}
+ const o={};TURNOS.forEach(([t])=>{if(t==='noite'&&!U[k][3])return;const c=chave(k,e,t);if(!(c in usadas))usadas[c]=simul(k,e,t);o[t]={usadas:usadas[c],total:10}});return o;
+}
+async function pintaVagas(){
+ let v;
+ try{v=await vagas(+$('vu').value,$('ve').value)}catch(_){$('vv').innerHTML='<div class="card err">Não foi possível consultar as vagas. Tente de novo.</div>';return}
+ const h=hora();let marcado=false;
+ $('vv').innerHTML=TURNOS.filter(([t])=>v[t]).map(([t,n,fim])=>{
+  const livres=v[t].total-v[t].usadas,off=livres<=0||h>=fim,ck=!off&&!marcado;marcado=marcado||ck;
+  return `<label class="r"><input type="radio" name="vt" value="${t}"${off?' disabled':''}${ck?' checked':''}>${n}: ${h>=fim?'encerrado hoje':livres>0?livres+' de '+v[t].total+' vagas livres':'sem vagas'}</label><span class="bar"><i style="width:${100*livres/v[t].total}%"></i></span>`}).join('');
+}
+$('ve').onchange=$('vu').onchange=pintaVagas;pintaVagas();
+$('fv').onsubmit=async e=>{
+ e.preventDefault();const t=(document.querySelector('[name=vt]:checked')||{}).value,k=+$('vu').value,esp=$('ve').value;
+ const falha=m=>{$('vr').innerHTML=`<div class="card err">${m}</div>`};
+ if(!t)return falha('Não há turno com vaga agora. Tente outra unidade.');
+ const nome=TURNOS.find(x=>x[0]===t)[1].toLowerCase();let p;
+ try{
+  if(API){const x=await fetch(`${API}/api/agendamentos`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({unidade:k,especialidade:esp,turno:t,apelido:$('va').value})});const r=await x.json();if(!x.ok)return falha(r.erro||'Não foi possível reservar.');p=r.protocolo}
+  else{const c=chave(k,esp,t);if(!(c in usadas))usadas[c]=simul(k,esp,t);if(usadas[c]>=10)return falha('Acabaram as vagas deste turno.');usadas[c]++;p='E-'+String(seq++).padStart(4,'0');ag.push({p,k,d:hoje,h:nome,s:esp})}
+ }catch(_){return falha('Sem conexão com o servidor.')}
+ $('vr').innerHTML=`<div class="card ok">Vaga reservada para hoje: ${esp}, ${U[k][0]}, turno ${nome}. Protocolo <b>${p}</b>.${$('va').value?'<br>Apelido: '+esc($('va').value):''}</div>`;
+ pintaVagas();
+};
+
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){const t=x.target;t.classList.add('in');io.unobserve(t);t.addEventListener('transitionend',()=>t.style.transitionDelay='',{once:true})}}),{threshold:.12});
+function reveal(){document.querySelectorAll('main .card:not(.rv):not(.ok):not(.err),main .item:not(.rv)').forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=(i%6)*70+'ms';io.observe(el)})}
+function rota(){
+ const ids=['inicio','agendar','emergencia'];
+ const h=ids.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+ ids.forEach(i=>$(i).hidden=i!==h);
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ reveal();scrollTo(0,0);
+}
+let tk=0;
+addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const y=scrollY,m=document.documentElement.scrollHeight-innerHeight;
+ document.documentElement.style.setProperty('--sy',y);$('pg').style.transform=`scaleX(${m>0?y/m:0})`;document.querySelector('header').classList.toggle('sc',y>40)})},{passive:true});
+onhashchange=rota;rota();
+</script>
+</body>
+</html>
